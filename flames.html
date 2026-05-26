@@ -1,0 +1,2272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLAMES - Cosmic Destiny Calculator</title>
+    <!-- Google Fonts for Luxury Typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- CSS Dependencies & Reset -->
+    <style>
+        :root {
+            /* Theme CSS variables (Default: Midnight Passion) */
+            --bg-grad-1: #1a0826;
+            --bg-grad-2: #05010b;
+            --primary: #ff2e93;
+            --primary-glow: rgba(255, 46, 147, 0.4);
+            --secondary: #9d00ff;
+            --secondary-glow: rgba(157, 0, 255, 0.3);
+            --accent: #ff85c0;
+            --text-main: #ffffff;
+            --text-muted: #b5a9c0;
+            --glass-bg: rgba(25, 12, 40, 0.45);
+            --glass-border: rgba(255, 46, 147, 0.25);
+            --glass-shadow: rgba(0, 0, 0, 0.6);
+            --font-display: 'Cinzel', serif;
+            --font-sans: 'Outfit', sans-serif;
+        }
+
+        /* Velvet Rose Theme Override */
+        .theme-velvet {
+            --bg-grad-1: #2d161d;
+            --bg-grad-2: #0d0407;
+            --primary: #d64b6e;
+            --primary-glow: rgba(214, 75, 110, 0.4);
+            --secondary: #8c3f54;
+            --secondary-glow: rgba(140, 63, 84, 0.3);
+            --accent: #f5b2c3;
+            --text-main: #fff0f3;
+            --text-muted: #cfa8b2;
+            --glass-bg: rgba(45, 20, 27, 0.5);
+            --glass-border: rgba(214, 75, 110, 0.25);
+        }
+
+        /* Cyber Cupid Theme Override */
+        .theme-cyber {
+            --bg-grad-1: #061527;
+            --bg-grad-2: #02060b;
+            --primary: #00f0ff;
+            --primary-glow: rgba(0, 240, 255, 0.4);
+            --secondary: #ff007f;
+            --secondary-glow: rgba(255, 0, 127, 0.3);
+            --accent: #39ff14;
+            --text-main: #e6f7ff;
+            --text-muted: #8eb1cc;
+            --glass-bg: rgba(10, 25, 45, 0.5);
+            --glass-border: rgba(0, 240, 255, 0.25);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* 3D WebGL Canvas */
+        #love-webgl-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: auto;
+        }
+
+        /* Background Blurred Ambient Blobs */
+        .ambient-blobs {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(140px);
+            opacity: 0.35;
+            mix-blend-mode: screen;
+            animation: floatBlob 25s infinite ease-in-out alternate;
+        }
+
+        .blob-1 {
+            width: 500px;
+            height: 500px;
+            background: var(--primary);
+            top: -10%;
+            left: -10%;
+        }
+
+        .blob-2 {
+            width: 600px;
+            height: 600px;
+            background: var(--secondary);
+            bottom: -15%;
+            right: -10%;
+            animation-delay: -5s;
+        }
+
+        @keyframes floatBlob {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(80px, 60px) scale(1.15); }
+            100% { transform: translate(-40px, -80px) scale(0.9); }
+        }
+
+        /* Overlay UI Container */
+        .ui-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .interactive-panel {
+            pointer-events: auto;
+            width: 100%;
+        }
+
+        /* Glassmorphism Card Style */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px) saturate(180%);
+            -webkit-backdrop-filter: blur(25px) saturate(180%);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            box-shadow: 0 25px 50px -12px var(--glass-shadow),
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                        0 0 30px var(--primary-glow);
+            padding: 40px 30px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.5s ease, box-shadow 0.5s ease;
+        }
+
+        /* Custom Custom Cursor */
+        .custom-cursor {
+            width: 10px;
+            height: 10px;
+            background: var(--primary);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease, width 0.2s, height 0.2s;
+            box-shadow: 0 0 15px var(--primary);
+            display: none;
+        }
+
+        @media (pointer: fine) {
+            .custom-cursor {
+                display: block;
+            }
+        }
+
+        /* Global Header Typography */
+        .glow-title {
+            font-family: var(--font-display);
+            font-size: 3.5rem;
+            text-align: center;
+            background: linear-gradient(to right, var(--text-main) 20%, var(--accent) 50%, var(--primary) 80%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shineText 6s linear infinite;
+            text-shadow: 0 0 35px var(--primary-glow);
+            letter-spacing: 4px;
+            margin-bottom: 5px;
+        }
+
+        @keyframes shineText {
+            to { background-position: 200% center; }
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+            font-weight: 300;
+        }
+
+        /* SCREENS SYSTEM */
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: scale(0.95);
+            width: 100%;
+        }
+
+        .screen.active {
+            display: block;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        /* INTRO SCREEN */
+        #intro-screen {
+            text-align: center;
+        }
+
+        .portal-circle {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 30px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 46, 147, 0.1) 0%, transparent 70%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .portal-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px dashed var(--primary);
+            border-radius: 50%;
+            animation: spinRing 20s linear infinite;
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .portal-heart {
+            font-size: 3.5rem;
+            color: var(--primary);
+            animation: pulseHeart 1.5s infinite ease-in-out;
+            text-shadow: 0 0 25px var(--primary);
+        }
+
+        @keyframes spinRing {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes pulseHeart {
+            0%, 100% { transform: scale(1); filter: brightness(1); }
+            50% { transform: scale(1.15); filter: brightness(1.3); }
+        }
+
+        .btn-neon {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border: none;
+            outline: none;
+            color: white;
+            padding: 16px 36px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 20px var(--primary-glow), inset 0 2px 4px rgba(255, 255, 255, 0.2);
+            transition: box-shadow 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), background 0.3s ease, filter 0.3s ease;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-neon:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 0 35px var(--primary), 0 0 10px var(--secondary);
+        }
+
+        .btn-neon:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        /* INPUTS SCREEN */
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 25px;
+            width: 100%;
+        }
+
+        .input-field {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            padding: 16px 20px 16px 50px;
+            border-radius: 15px;
+            color: white;
+            font-size: 1.05rem;
+            font-family: var(--font-sans);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            outline: none;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            transition: color 0.3s;
+        }
+
+        .input-field:focus + .input-icon {
+            color: var(--primary);
+        }
+
+        .floating-label {
+            position: absolute;
+            left: 50px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        /* Move label above when active/focused */
+        .input-field:focus ~ .floating-label,
+        .input-field:not(:placeholder-shown) ~ .floating-label {
+            top: -10px;
+            left: 15px;
+            font-size: 0.8rem;
+            padding: 2px 10px;
+            background: var(--bg-grad-1);
+            border-radius: 10px;
+            color: var(--primary);
+            border: 1px solid var(--glass-border);
+        }
+
+        /* Controls Floating Panel */
+        .controls-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .ctrl-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .ctrl-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .ctrl-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+            transform: scale(1.1);
+        }
+
+        .theme-select {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            padding: 8px 15px;
+            border-radius: 20px;
+            outline: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-family: var(--font-sans);
+            transition: all 0.3s;
+        }
+
+        .theme-select:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        .theme-select option {
+            background: var(--bg-grad-2);
+            color: white;
+        }
+
+        /* SUSPENSE SCREEN */
+        .wheel-container {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            margin: 30px auto;
+            perspective: 800px;
+        }
+
+        .flames-wheel {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.1s linear;
+        }
+
+        .wheel-letter {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            left: 85px;
+            top: 85px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: var(--font-display);
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .wheel-letter.highlight {
+            color: var(--primary);
+            border-color: var(--primary);
+            background: rgba(255, 46, 147, 0.15);
+            box-shadow: 0 0 25px var(--primary);
+            transform: scale(1.2) translateZ(30px) !important;
+        }
+
+        .loader-pulse-heart {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5rem;
+            color: var(--primary);
+            animation: pulseFast 0.6s infinite ease-in-out;
+            text-shadow: 0 0 20px var(--primary);
+        }
+
+        @keyframes pulseFast {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); filter: brightness(1); }
+            50% { transform: translate(-50%, -50%) scale(1.25); filter: brightness(1.4); }
+        }
+
+        .loading-bar-outer {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 25px 0 15px;
+            position: relative;
+        }
+
+        .loading-bar-inner {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            border-radius: 10px;
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .loading-text {
+            text-align: center;
+            font-size: 0.95rem;
+            color: var(--accent);
+            font-weight: 300;
+            letter-spacing: 1px;
+            height: 20px;
+        }
+
+        /* RESULT SCREEN */
+        .result-container {
+            text-align: center;
+            width: 100%;
+        }
+
+        /* Compatibility Circular Meter */
+        .gauge-box {
+            position: relative;
+            width: 160px;
+            height: 160px;
+            margin: 0 auto 25px;
+        }
+
+        .svg-gauge {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .gauge-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.05);
+            stroke-width: 10;
+        }
+
+        .gauge-fill {
+            fill: none;
+            stroke: url(#gaugeGrad);
+            stroke-width: 10;
+            stroke-linecap: round;
+            stroke-dasharray: 440;
+            stroke-dashoffset: 440;
+            transition: stroke-dashoffset 1.8s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .gauge-inner-val {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .gauge-percentage {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: white;
+            line-height: 1;
+        }
+
+        .gauge-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .badge-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 20px 15px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .match-badge-symbol {
+            font-size: 2.5rem;
+            margin-bottom: 5px;
+            display: block;
+            animation: bounceBadge 2s infinite ease-in-out;
+        }
+
+        @keyframes bounceBadge {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .match-word {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            color: var(--primary);
+            text-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .match-meaning {
+            font-size: 0.95rem;
+            color: var(--text-main);
+            line-height: 1.5;
+            font-weight: 300;
+        }
+
+        .detailed-stats {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin-top: 15px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: left;
+            border-left: 3px solid var(--primary);
+        }
+
+        /* DRAWERS (History & Guide) */
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 350px;
+            height: 100vh;
+            background: rgba(10, 4, 18, 0.95);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-left: 1px solid var(--glass-border);
+            z-index: 100;
+            padding: 30px;
+            overflow-y: auto;
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            pointer-events: auto;
+        }
+
+        .drawer.active {
+            transform: translateX(0);
+        }
+
+        .drawer-left {
+            left: 0;
+            right: auto;
+            border-left: none;
+            border-right: 1px solid var(--glass-border);
+            transform: translateX(-100%);
+        }
+
+        .drawer-left.active {
+            transform: translateX(0);
+        }
+
+        .drawer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 15px;
+        }
+
+        .drawer-title {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            color: var(--accent);
+        }
+
+        .drawer-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .drawer-close:hover {
+            color: var(--primary);
+        }
+
+        /* History items list */
+        .history-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 15px;
+            padding: 15px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .history-item:hover {
+            border-color: var(--primary-glow);
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateY(-2px);
+        }
+
+        .history-names {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding-right: 25px;
+        }
+
+        .history-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+        }
+
+        .history-result-badge {
+            background: var(--primary-glow);
+            color: var(--accent);
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 0.75rem;
+        }
+
+        .history-percent {
+            font-weight: 600;
+            color: white;
+        }
+
+        .history-date {
+            color: rgba(255,255,255,0.3);
+            font-size: 0.7rem;
+        }
+
+        .history-delete-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: transparent;
+            border: none;
+            color: rgba(255,255,255,0.25);
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .history-delete-btn:hover {
+            color: #ff3366;
+        }
+
+        .history-empty {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 40px;
+            line-height: 1.5;
+        }
+
+        /* Guide contents */
+        .guide-item {
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 15px;
+        }
+
+        .guide-letter-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .guide-letter-box {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 800;
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .guide-label-text {
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .guide-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Export/Certificate visual block - hidden off-screen */
+        #certificate-export-node {
+            position: absolute;
+            left: -9999px;
+            top: -9999px;
+            width: 500px;
+            height: 650px;
+            background: linear-gradient(135deg, #1f0b31 0%, #07020d 100%);
+            border: 8px double #ff2e93;
+            border-radius: 20px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            text-align: center;
+            box-shadow: 0 0 100px rgba(0,0,0,0.9);
+        }
+
+        .cert-header {
+            font-family: var(--font-display);
+            font-size: 2.2rem;
+            color: #ff2e93;
+            text-shadow: 0 0 15px rgba(255, 46, 147, 0.5);
+            letter-spacing: 6px;
+        }
+
+        .cert-subtitle {
+            font-size: 0.8rem;
+            color: #b5a9c0;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .cert-names-box {
+            margin: 40px 0;
+            width: 100%;
+        }
+
+        .cert-names {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            word-wrap: break-word;
+            padding: 0 10px;
+        }
+
+        .cert-verdict-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 46, 147, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+            width: 100%;
+            box-shadow: inset 0 0 15px rgba(255, 46, 147, 0.1);
+        }
+
+        .cert-compatibility {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #ff2e93;
+        }
+
+        .cert-outcome-badge {
+            font-size: 1.6rem;
+            font-family: var(--font-display);
+            margin: 10px 0;
+            letter-spacing: 1px;
+        }
+
+        .cert-quote {
+            font-size: 0.9rem;
+            color: #b5a9c0;
+            font-style: italic;
+            line-height: 1.4;
+        }
+
+        .cert-footer {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.3);
+            border-top: 1px solid rgba(255,255,255,0.08);
+            width: 100%;
+            padding-top: 15px;
+            letter-spacing: 1px;
+        }
+
+        /* General UI overlay blur background for modal states */
+        .drawer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            z-index: 99;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .drawer-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Error alert bubble */
+        .error-bubble {
+            position: absolute;
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 40, 90, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: white;
+            box-shadow: 0 10px 25px rgba(255, 40, 90, 0.3);
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100;
+        }
+
+        .error-bubble.show {
+            bottom: 25px;
+            opacity: 1;
+        }
+
+        /* Responsive Settings */
+        @media (max-width: 480px) {
+            .glass-card {
+                padding: 30px 20px;
+            }
+            .glow-title {
+                font-size: 2.8rem;
+            }
+            .drawer {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Blurred Ambient Blobs in backdrop -->
+    <div class="ambient-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <!-- WebGL Background Canvas -->
+    <canvas id="love-webgl-canvas"></canvas>
+
+    <!-- Custom Cursor trail -->
+    <div class="custom-cursor" id="cursor-dot"></div>
+
+    <!-- Central Wrapper for Application UI -->
+    <div class="ui-wrapper">
+        <div class="interactive-panel">
+            <div class="glass-card" id="main-glass-card">
+
+                <!-- 1. INTRO SCREEN -->
+                <div class="screen active" id="intro-screen">
+                    <div class="portal-circle">
+                        <div class="portal-ring"></div>
+                        <i class="fa-solid fa-heart portal-heart"></i>
+                    </div>
+                    <h1 class="glow-title">FLAMES</h1>
+                    <p class="subtitle">Cosmic Destiny Calculator</p>
+                    <button class="btn-neon" id="intro-start-btn">
+                        <span>Enter Love Portal</span>
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </button>
+                </div>
+
+                <!-- 2. MAIN INPUT SCREEN -->
+                <div class="screen" id="calc-screen">
+                    <!-- Top control row -->
+                    <div class="controls-header">
+                        <div class="ctrl-group">
+                            <button class="ctrl-btn" id="sfx-toggle" title="Toggle SFX">
+                                <i class="fa-solid fa-bell" id="sfx-icon"></i>
+                            </button>
+                        </div>
+
+                        <select class="theme-select" id="theme-selector" title="Choose Vibe">
+                            <option value="default">Midnight Passion</option>
+                            <option value="velvet">Rose Velvet</option>
+                            <option value="cyber">Cyber Cupid</option>
+                        </select>
+
+                        <div class="ctrl-group">
+                            <button class="ctrl-btn" id="history-drawer-btn" title="View History">
+                                <i class="fa-solid fa-history"></i>
+                            </button>
+                            <button class="ctrl-btn" id="guide-drawer-btn" title="How It Works">
+                                <i class="fa-solid fa-circle-info"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <h1 class="glow-title" style="font-size: 2.2rem; margin-bottom: 20px; letter-spacing: 2px;">DESTINY</h1>
+
+                    <!-- Inputs -->
+                    <div class="input-wrapper">
+                        <input type="text" id="name1" class="input-field" placeholder=" " autocomplete="off" maxlength="30">
+                        <i class="fa-solid fa-user input-icon"></i>
+                        <label class="floating-label" for="name1">Your First Name</label>
+                    </div>
+
+                    <div class="input-wrapper">
+                        <input type="text" id="name2" class="input-field" placeholder=" " autocomplete="off" maxlength="30">
+                        <i class="fa-solid fa-heart-crack input-icon"></i>
+                        <label class="floating-label" for="name2">Partner's First Name</label>
+                    </div>
+
+                    <button class="btn-neon" id="calculate-btn" style="width: 100%; justify-content: center; margin-top: 10px;">
+                        <span>Intertwine Destinies</span>
+                        <i class="fa-solid fa-infinity"></i>
+                    </button>
+                </div>
+
+                <!-- 3. SUSPENSE/LOADER SCREEN -->
+                <div class="screen" id="suspense-screen">
+                    <h2 class="glow-title" style="font-size: 1.8rem; margin-bottom: 10px;">Aligning Souls</h2>
+                    
+                    <!-- 3D spinning FLAMES wheel container -->
+                    <div class="wheel-container">
+                        <i class="fa-solid fa-heart loader-pulse-heart"></i>
+                        <div class="flames-wheel" id="flames-wheel">
+                            <div class="wheel-letter" id="wl-F">F</div>
+                            <div class="wheel-letter" id="wl-L">L</div>
+                            <div class="wheel-letter" id="wl-A">A</div>
+                            <div class="wheel-letter" id="wl-M">M</div>
+                            <div class="wheel-letter" id="wl-E">E</div>
+                            <div class="wheel-letter" id="wl-S">S</div>
+                        </div>
+                        <!-- Centered Pop-up letter overlay -->
+                        <div id="winning-letter-pop" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0.5); opacity: 0; font-family: var(--font-display); font-size: 4.5rem; font-weight: 800; z-index: 10; pointer-events: none; text-align: center; line-height: 1;">M</div>
+                    </div>
+
+                    <div class="loading-bar-outer">
+                        <div class="loading-bar-inner" id="progress-bar"></div>
+                    </div>
+                    <div class="loading-text" id="suspense-text">Reading the stars...</div>
+                </div>
+
+                <!-- 4. RESULT SCREEN -->
+                <div class="screen" id="result-screen">
+                    <div class="result-container">
+                        <!-- Compatibility Gauge -->
+                        <div class="gauge-box">
+                            <svg class="svg-gauge">
+                                <defs>
+                                    <linearGradient id="gaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="var(--primary)" />
+                                        <stop offset="100%" stop-color="var(--secondary)" />
+                                    </linearGradient>
+                                </defs>
+                                <circle class="gauge-bg" cx="80" cy="80" r="70"></circle>
+                                <circle class="gauge-fill" id="gauge-fill-ring" cx="80" cy="80" r="70"></circle>
+                            </svg>
+                            <div class="gauge-inner-val">
+                                <span class="gauge-percentage" id="result-percent">0%</span>
+                                <span class="gauge-label">Sync Rate</span>
+                            </div>
+                        </div>
+
+                        <!-- Result Card badge -->
+                        <div class="badge-card">
+                            <span class="match-badge-symbol" id="result-emoji">🤝</span>
+                            <h2 class="match-word" id="result-word">FRIENDS</h2>
+                            <p class="match-meaning" id="result-meaning">Loading verdict...</p>
+                            
+                            <!-- Detailed calculations breakdowns -->
+                            <div class="detailed-stats" id="calc-stats">
+                                remaining letters: 0
+                            </div>
+                        </div>
+
+                        <!-- Action row -->
+                        <div style="display: flex; gap: 15px; width: 100%;">
+                            <button class="btn-neon" id="download-cert-btn" style="flex: 1; padding: 14px 20px; font-size: 0.95rem;">
+                                <i class="fa-solid fa-file-arrow-down"></i>
+                                <span>Certificate</span>
+                            </button>
+                            <button class="btn-neon" id="recalculate-btn" style="flex: 1; padding: 14px 20px; font-size: 0.95rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); box-shadow: none;">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>Retry</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Error Bubble -->
+                <div class="error-bubble" id="error-bubble">Please fill in both names!</div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDE DRAWER: HISTORY (Left drawer) -->
+    <div class="drawer-overlay" id="drawer-overlay"></div>
+    <div class="drawer drawer-left" id="history-drawer">
+        <div class="drawer-header">
+            <h3 class="drawer-title"><i class="fa-solid fa-history"></i> Chronicles</h3>
+            <button class="drawer-close" id="history-close-btn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="history-list" id="history-list-container">
+            <!-- Dynamically populated -->
+        </div>
+    </div>
+
+    <!-- SIDE DRAWER: GUIDE (Right drawer) -->
+    <div class="drawer" id="guide-drawer">
+        <div class="drawer-header">
+            <h3 class="drawer-title"><i class="fa-solid fa-circle-info"></i> Cosmic Law</h3>
+            <button class="drawer-close" id="guide-close-btn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <div class="guide-item">
+            <div class="guide-letter-row">
+                <div class="guide-letter-box" style="background:#e74c3c">F</div>
+                <span class="guide-label-text" style="color:#e74c3c">Friends</span>
+            </div>
+            <p class="guide-desc">The strongest cornerstone of compatibility. A foundation built on trust, laughter, and unbreakable companionship.</p>
+        </div>
+
+        <div class="guide-item">
+            <div class="guide-letter-row">
+                <div class="guide-letter-box" style="background:#e91e63">L</div>
+                <span class="guide-label-text" style="color:#e91e63">Love</span>
+            </div>
+            <p class="guide-desc">An intense cosmic resonance. Mutual attraction, passion, and deep emotional affinity that defies standard gravity.</p>
+        </div>
+
+        <div class="guide-item">
+            <div class="guide-letter-row">
+                <div class="guide-letter-box" style="background:#ff9800">A</div>
+                <span class="guide-label-text" style="color:#ff9800">Affection</span>
+            </div>
+            <p class="guide-desc">Gentle warmth, protection, and deep care. An authentic alignment where you naturally protect each other's serenity.</p>
+        </div>
+
+        <div class="guide-item">
+            <div class="guide-letter-row">
+                <div class="guide-letter-box" style="background:#9c27b0">M</div>
+                <span class="guide-label-text" style="color:#9c27b0">Marriage</span>
+            </div>
+            <p class="guide-desc">Binding of lifelines. Long-term soul merger, synchronized life pathways, and constructing an empire of shared dreams.</p>
+        </div>
+
+        <div class="guide-item">
+            <div class="guide-letter-row">
+                <div class="guide-letter-box" style="background:#4a5568">E</div>
+                <span class="guide-label-text" style="color:#4a5568">Enemy</span>
+            </div>
+            <p class="guide-desc">Polar opposites. A highly volatile relationship full of friction, or a magnetic rivalry that challenges you to evolve.</p>
+        </div>
+
+        <div class="guide-item">
+            <div class="guide-letter-row">
+                <div class="guide-letter-box" style="background:#4caf50">S</div>
+                <span class="guide-label-text" style="color:#4caf50">Sister / Brother</span>
+            </div>
+            <p class="guide-desc">Protective biological-style frequency. Deep loyalty, instinctual care, and mutual trust that resembles kinship.</p>
+        </div>
+    </div>
+
+    <!-- Hidden Node used for DOM Rendering to Downloadable Certificate JPG -->
+    <div id="certificate-export-node">
+        <div class="cert-header">COSMIC VERDICT</div>
+        <div class="cert-subtitle">DESTINY ACCORDANCE SYSTEM</div>
+        
+        <div class="cert-names-box">
+            <div class="cert-names" id="cert-names-display">ROMEO & JULIET</div>
+        </div>
+
+        <div class="cert-verdict-box">
+            <div class="cert-compatibility" id="cert-compatibility-val">99%</div>
+            <div class="cert-outcome-badge" id="cert-badge-val">💍 MARRIAGE</div>
+            <p class="cert-quote" id="cert-quote-val">"A merger of souls destined across linear dimensions. Time scales bend to support your collective union."</p>
+        </div>
+
+        <div class="cert-footer">
+            VERIFIED VIA ASTRO-ALGORITHMS &bull; FLAMES ENGINE 2026
+        </div>
+    </div>
+
+    <!-- External CDNs for Three.js, GSAP, Confetti, and html2canvas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <!-- App Engine JavaScript -->
+    <script>
+        // --- 1. GLOBAL STATE & THEMES ---
+        const state = {
+            sfxEnabled: true,
+            activeScreen: 'intro-screen',
+            currentTheme: 'default',
+            audioInitialized: false,
+            history: JSON.parse(localStorage.getItem('flames_cosmic_history') || '[]')
+        };
+
+        const themes = {
+            default: {
+                primary: '#ff2e93',
+                secondary: '#9d00ff',
+                bg1: '#1a0826',
+                bg2: '#05010b'
+            },
+            velvet: {
+                primary: '#d64b6e',
+                secondary: '#8c3f54',
+                bg1: '#2d161d',
+                bg2: '#0d0407'
+            },
+            cyber: {
+                primary: '#00f0ff',
+                secondary: '#ff007f',
+                bg1: '#061527',
+                bg2: '#02060b'
+            }
+        };
+
+        // --- 2. WEBAUDIO SYNTHESIZER ENGINE ---
+        class SynthEngine {
+            constructor() {
+                this.audioCtx = null;
+                this.heartbeatOsc = null;
+            }
+
+            init() {
+                if (this.audioCtx) return;
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                this.audioCtx = new AudioContext();
+                this.audioInitialized = true;
+            }
+
+            // Deep pulsing heartbeat sound during loading
+            playHeartbeat() {
+                if (!state.sfxEnabled) return;
+                this.init();
+                
+                const now = this.audioCtx.currentTime;
+                
+                const playThump = (time, pitch, volume) => {
+                    const osc = this.audioCtx.createOscillator();
+                    const gainNode = this.audioCtx.createGain();
+                    
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(pitch, time);
+                    osc.frequency.exponentialRampToValueAtTime(20, time + 0.18); // deep pitch sweep down
+                    
+                    gainNode.gain.setValueAtTime(0.001, time);
+                    gainNode.gain.exponentialRampToValueAtTime(volume, time + 0.04);
+                    gainNode.gain.exponentialRampToValueAtTime(0.0001, time + 0.22);
+                    
+                    osc.connect(gainNode);
+                    gainNode.connect(this.audioCtx.destination);
+                    
+                    osc.start(time);
+                    osc.stop(time + 0.25);
+                };
+
+                // Normal heartbeat is double-thump (lub-dub)
+                playThump(now, 55, 0.45);
+                playThump(now + 0.18, 45, 0.35);
+            }
+
+        }
+
+        // --- MP3 RESULT SOUND MAP ---
+        // Each FLAMES letter maps to its own audio file in the same folder.
+        const resultSoundMap = {
+            F: 'faaah.mp3',
+            L: 'romanceeeeeeeeeeeeee.mp3',
+            A: 'studio-audience-awwww-sound-fx.mp3',
+            M: 'anime-wow-sound-effect.mp3',
+            E: 'emotional-damage-meme.mp3',
+            S: 'baby-laughing-meme.mp3'
+        };
+
+        // Track the currently playing result audio so it can be stopped on retry
+        let currentResultAudio = null;
+
+        function playResultSound(letter) {
+            if (!state.sfxEnabled) return;
+
+            // Stop previous audio if still playing
+            if (currentResultAudio) {
+                currentResultAudio.pause();
+                currentResultAudio.currentTime = 0;
+                currentResultAudio = null;
+            }
+
+            const filename = resultSoundMap[letter];
+            if (!filename) return;
+
+            const audio = new Audio(filename);
+            audio.volume = 1.0;
+            audio.play().catch(err => console.warn('Result audio play failed:', err));
+            currentResultAudio = audio;
+        }
+
+        const synth = new SynthEngine();
+
+        // --- 3. THREE.JS 3D SCENE VISUALIZER ---
+        class SceneVisualizer {
+            constructor() {
+                this.canvas = document.getElementById('love-webgl-canvas');
+                this.scene = null;
+                this.camera = null;
+                this.renderer = null;
+                this.hearts = [];
+                this.starsGeometry = null;
+                this.starsParticles = null;
+                this.starPositions = [];
+                this.mouseX = 0;
+                this.mouseY = 0;
+                this.targetMouseX = 0;
+                this.targetMouseY = 0;
+                this.interactiveLight = null;
+            }
+
+            init() {
+                const width = window.innerWidth;
+                const height = window.innerHeight;
+
+                // Scene & Camera setup
+                this.scene = new THREE.Scene();
+                this.scene.fog = new THREE.FogExp2(0x0a0412, 0.035);
+                this.camera = new THREE.PerspectiveCamera(60, width / height, 0.1, 100);
+                this.camera.position.z = 15;
+
+                // Renderer
+                this.renderer = new THREE.WebGLRenderer({
+                    canvas: this.canvas,
+                    antialias: true,
+                    alpha: false,
+                    powerPreference: "high-performance"
+                });
+                this.renderer.setSize(width, height);
+                this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+                // Lights
+                const ambient = new THREE.AmbientLight(0x221133, 1.2);
+                this.scene.add(ambient);
+
+                const dirLight = new THREE.DirectionalLight(0xff2e93, 1.5);
+                dirLight.position.set(5, 10, 7);
+                this.scene.add(dirLight);
+
+                // Mouse reactive light
+                this.interactiveLight = new THREE.PointLight(0xffffff, 2.5, 20);
+                this.interactiveLight.position.set(0, 0, 8);
+                this.scene.add(this.interactiveLight);
+
+                // Build background cosmic particle system
+                this.createCosmicStars();
+
+                // Create rotating 3D crystal hearts
+                this.createFloatingHearts();
+
+                // Listeners
+                window.addEventListener('resize', () => this.onWindowResize());
+                document.addEventListener('mousemove', (e) => this.onMouseMove(e));
+
+                this.animate();
+            }
+
+            createCosmicStars() {
+                const count = 600;
+                this.starsGeometry = new THREE.BufferGeometry();
+                const positions = new Float32Array(count * 3);
+                
+                for (let i = 0; i < count * 3; i += 3) {
+                    // Random distribution inside a box
+                    const x = (Math.random() - 0.5) * 50;
+                    const y = (Math.random() - 0.5) * 50;
+                    const z = (Math.random() - 0.5) * 30;
+                    
+                    positions[i] = x;
+                    positions[i+1] = y;
+                    positions[i+2] = z;
+                    this.starPositions.push({ x, y, z, originalX: x, originalY: y });
+                }
+
+                this.starsGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+
+                // Glowing circular particles
+                const mat = new THREE.PointsMaterial({
+                    color: 0xffffff,
+                    size: 0.22,
+                    transparent: true,
+                    opacity: 0.7,
+                    blending: THREE.AdditiveBlending
+                });
+
+                this.starsParticles = new THREE.Points(this.starsGeometry, mat);
+                this.scene.add(this.starsParticles);
+            }
+
+            createFloatingHearts() {
+                // Procedural 2D Heart Shape Path
+                const heartShape = new THREE.Shape();
+                heartShape.moveTo(0, 0.4);
+                heartShape.bezierCurveTo(0.25, 0.8, 0.8, 0.8, 0.8, 0.2);
+                heartShape.bezierCurveTo(0.8, -0.3, 0.4, -0.7, 0, -1.05);
+                heartShape.bezierCurveTo(-0.4, -1.05, -0.8, -0.3, -0.8, 0.2);
+                heartShape.bezierCurveTo(-0.8, 0.8, -0.25, 0.8, 0, 0.4);
+
+                // Extrude to form solid 3D heart
+                const extrudeSettings = {
+                    depth: 0.25,
+                    bevelEnabled: true,
+                    bevelSegments: 4,
+                    steps: 1,
+                    bevelSize: 0.08,
+                    bevelThickness: 0.08
+                };
+
+                const geometry = new THREE.ExtrudeGeometry(heartShape, extrudeSettings);
+                // Center origin coordinates
+                geometry.center();
+
+                const heartCount = 14;
+                for (let i = 0; i < heartCount; i++) {
+                    const material = new THREE.MeshStandardMaterial({
+                        color: new THREE.Color(i % 2 === 0 ? 0xff2e93 : 0x9d00ff),
+                        metalness: 0.1,
+                        roughness: 0.15,
+                        emissive: new THREE.Color(i % 2 === 0 ? 0x330519 : 0x190033),
+                        transparent: true,
+                        opacity: 0.8,
+                        flatShading: true
+                    });
+
+                    const mesh = new THREE.Mesh(geometry, material);
+                    
+                    // Distribute randomly
+                    mesh.position.set(
+                        (Math.random() - 0.5) * 30,
+                        (Math.random() - 0.5) * 20,
+                        (Math.random() - 0.5) * 12 - 2
+                    );
+
+                    const scale = Math.random() * 0.9 + 0.4;
+                    mesh.scale.set(scale, scale, scale);
+                    
+                    // Randomized rotation parameters
+                    mesh.userData = {
+                        rotSpeedX: (Math.random() - 0.5) * 0.015,
+                        rotSpeedY: (Math.random() - 0.5) * 0.015,
+                        rotSpeedZ: (Math.random() - 0.5) * 0.008,
+                        floatSpeed: Math.random() * 0.008 + 0.004,
+                        floatOffset: Math.random() * Math.PI * 2,
+                        startY: mesh.position.y
+                    };
+
+                    this.scene.add(mesh);
+                    this.hearts.push(mesh);
+                }
+            }
+
+            updateThemeColors(themeName) {
+                const colors = themes[themeName] || themes.default;
+                
+                // Lerp scene background color
+                gsap.to(this.scene.fog, {
+                    color: new THREE.Color(colors.bg2),
+                    duration: 1.5
+                });
+                
+                // Adjust floating heart colors to match theme
+                this.hearts.forEach((mesh, idx) => {
+                    const primaryCol = new THREE.Color(colors.primary);
+                    const secondaryCol = new THREE.Color(colors.secondary);
+                    
+                    gsap.to(mesh.material.color, {
+                        r: idx % 2 === 0 ? primaryCol.r : secondaryCol.r,
+                        g: idx % 2 === 0 ? primaryCol.g : secondaryCol.g,
+                        b: idx % 2 === 0 ? primaryCol.b : secondaryCol.b,
+                        duration: 1.5
+                    });
+                });
+            }
+
+            onMouseMove(e) {
+                // Normalized coordinate system (-1 to +1)
+                this.targetMouseX = (e.clientX / window.innerWidth) * 2 - 1;
+                this.targetMouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+            }
+
+            onWindowResize() {
+                const width = window.innerWidth;
+                const height = window.innerHeight;
+                this.camera.aspect = width / height;
+                this.camera.updateProjectionMatrix();
+                this.renderer.setSize(width, height);
+            }
+
+            animate() {
+                requestAnimationFrame(() => this.animate());
+
+                // Ease mouse positions for smooth parallax transitions
+                this.mouseX += (this.targetMouseX - this.mouseX) * 0.05;
+                this.mouseY += (this.targetMouseY - this.mouseY) * 0.05;
+
+                // Move primary camera subtly based on mouse
+                this.camera.position.x = this.mouseX * 3;
+                this.camera.position.y = this.mouseY * 2;
+                this.camera.lookAt(0, 0, 0);
+
+                // Point Light follows screen mouse coordinates in world space
+                this.interactiveLight.position.x = this.mouseX * 12;
+                this.interactiveLight.position.y = this.mouseY * 8;
+
+                // Animate floating hearts
+                const time = Date.now() * 0.001;
+                this.hearts.forEach(mesh => {
+                    mesh.rotation.x += mesh.userData.rotSpeedX;
+                    mesh.rotation.y += mesh.userData.rotSpeedY;
+                    mesh.rotation.z += mesh.userData.rotSpeedZ;
+
+                    // Floating hover movement up/down
+                    mesh.position.y = mesh.userData.startY + Math.sin(time * mesh.userData.floatSpeed * 100 + mesh.userData.floatOffset) * 0.8;
+                    
+                    // Gently wrap around the boundary edges
+                    if (mesh.position.y > 15) mesh.position.y = -15;
+                    if (mesh.position.y < -15) mesh.position.y = 15;
+                });
+
+                // Update cosmic particles interaction with mouse
+                const posAttr = this.starsGeometry.attributes.position;
+                for (let i = 0; i < posAttr.count; i++) {
+                    const data = this.starPositions[i];
+                    
+                    // Simple parallax drift based on mouse
+                    const newX = data.originalX - this.mouseX * (data.z * 0.08);
+                    const newY = data.originalY - this.mouseY * (data.z * 0.08);
+                    
+                    posAttr.setXY(i, newX, newY);
+                }
+                posAttr.needsUpdate = true;
+
+                this.renderer.render(this.scene, this.camera);
+            }
+        }
+
+        const viz = new SceneVisualizer();
+
+        // --- 4. FLAMES MATHEMATICAL CALCULATOR ENGINE ---
+        const flamesModel = {
+            F: { word: 'FRIENDS', emoji: '🤝', color: '#e74c3c', quote: 'A foundation of steel. Friendship is a mutual contract of protection, support, and infinite laughter.' },
+            L: { word: 'LOVE', emoji: '💕', color: '#e91e63', quote: 'Cosmic entanglement. Your light cones overlap, causing emotional gravitational pulling that defies distance.' },
+            A: { word: 'AFFECTION', emoji: '💖', color: '#ff9800', quote: 'A warm solar aura. You naturally shield each other from darkness, maintaining absolute serenity.' },
+            M: { word: 'MARRIAGE', emoji: '💍', color: '#9c27b0', quote: 'Intertwined worldlines. A persistent merger of space-time trajectories, constructing a shared cosmic empire.' },
+            E: { word: 'ENEMY', emoji: '⚔️', color: '#4a5568', quote: 'Volatile interference. An intense dynamic that generates heat. You either push each other to evolve, or repel entirely.' },
+            S: { word: 'SISTER', emoji: '👯', color: '#4caf50', quote: 'Biological resonance. An unbreakable sibling-style bond loaded with instinctual protection and cosmic loyalty.' }
+        };
+
+        function getRemainingLettersCount(name1, name2) {
+            let clean1 = name1.toLowerCase().replace(/[^a-z]/g, '').split('');
+            let clean2 = name2.toLowerCase().replace(/[^a-z]/g, '').split('');
+            
+            let temp1 = [...clean1];
+            let temp2 = [...clean2];
+            
+            for (let i = 0; i < clean1.length; i++) {
+                let matchIndex = temp2.indexOf(clean1[i]);
+                if (matchIndex !== -1) {
+                    temp1[i] = null;
+                    temp2[matchIndex] = null;
+                }
+            }
+            
+            let rem1 = temp1.filter(c => c !== null);
+            let rem2 = temp2.filter(c => c !== null);
+            
+            return {
+                count: rem1.length + rem2.length,
+                left1: rem1,
+                left2: rem2
+            };
+        }
+
+        function calculateFlamesVerdict(count) {
+            let list = ['F', 'L', 'A', 'M', 'E', 'S'];
+            if (count === 0) return 'F';
+            
+            let index = 0;
+            while (list.length > 1) {
+                index = (index + count - 1) % list.length;
+                list.splice(index, 1);
+            }
+            return list[0];
+        }
+
+        // Deterministic Hash code for names mapping to seed consistency
+        function hashCode(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                hash = str.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return Math.abs(hash);
+        }
+
+        function calculateCompatibilityPercent(name1, name2, verdictLetter) {
+            const combined = (name1 + name2).toLowerCase().replace(/[^a-z]/g, '');
+            if (combined.length === 0) return 0;
+            
+            const seed = hashCode(combined);
+            // Deterministic pseudo-random number generator
+            const prng = (min, max) => {
+                const x = Math.sin(seed) * 10000;
+                const r = x - Math.floor(x);
+                return Math.floor(r * (max - min + 1)) + min;
+            };
+
+            // Base scores ranges depending on cosmic letter
+            let percent = 50;
+            switch(verdictLetter) {
+                case 'L': percent = prng(88, 99); break;
+                case 'M': percent = prng(85, 98); break;
+                case 'A': percent = prng(70, 86); break;
+                case 'F': percent = prng(55, 75); break;
+                case 'S': percent = prng(40, 65); break;
+                case 'E': percent = prng(10, 39); break;
+            }
+            return percent;
+        }
+
+        // --- 5. APP UX FLOW & INTERACTION MANAGER ---
+        const ui = {
+            introScreen: document.getElementById('intro-screen'),
+            calcScreen: document.getElementById('calc-screen'),
+            suspenseScreen: document.getElementById('suspense-screen'),
+            resultScreen: document.getElementById('result-screen'),
+            
+            // Inputs & CTAs
+            name1: document.getElementById('name1'),
+            name2: document.getElementById('name2'),
+            introStartBtn: document.getElementById('intro-start-btn'),
+            calculateBtn: document.getElementById('calculate-btn'),
+            recalculateBtn: document.getElementById('recalculate-btn'),
+            downloadCertBtn: document.getElementById('download-cert-btn'),
+            
+            // Audio switches
+            sfxToggle: document.getElementById('sfx-toggle'),
+            sfxIcon: document.getElementById('sfx-icon'),
+            
+            // Theme selection
+            themeSelector: document.getElementById('theme-selector'),
+            
+            // Drawers controls
+            historyBtn: document.getElementById('history-drawer-btn'),
+            guideBtn: document.getElementById('guide-drawer-btn'),
+            historyClose: document.getElementById('history-close-btn'),
+            guideClose: document.getElementById('guide-close-btn'),
+            drawerOverlay: document.getElementById('drawer-overlay'),
+            historyDrawer: document.getElementById('history-drawer'),
+            guideDrawer: document.getElementById('guide-drawer'),
+            historyList: document.getElementById('history-list-container'),
+            
+            // Calculation/Loader Panel
+            wheel: document.getElementById('flames-wheel'),
+            progressBar: document.getElementById('progress-bar'),
+            loaderText: document.getElementById('suspense-text'),
+            
+            // Result node bindings
+            resultPercent: document.getElementById('result-percent'),
+            resultEmoji: document.getElementById('result-emoji'),
+            resultWord: document.getElementById('result-word'),
+            resultMeaning: document.getElementById('result-meaning'),
+            calcStats: document.getElementById('calc-stats'),
+            gaugeFill: document.getElementById('gauge-fill-ring'),
+            
+            // Cert binding nodes
+            certNode: document.getElementById('certificate-export-node'),
+            certNames: document.getElementById('cert-names-display'),
+            certPercent: document.getElementById('cert-compatibility-val'),
+            certBadge: document.getElementById('cert-badge-val'),
+            certQuote: document.getElementById('cert-quote-val'),
+
+            // Cursor and alerts
+            cursor: document.getElementById('cursor-dot'),
+            errorBubble: document.getElementById('error-bubble')
+        };
+
+        // Screen transition wrapper via GSAP
+        function transitionToScreen(targetScreenId) {
+            const currentScreen = document.querySelector('.screen.active');
+            const targetScreen = document.getElementById(targetScreenId);
+
+            if (currentScreen.id === targetScreenId) return;
+
+            const tl = gsap.timeline({
+                onStart: () => {
+                    targetScreen.style.display = 'block';
+                },
+                onComplete: () => {
+                    currentScreen.classList.remove('active');
+                    currentScreen.style.display = 'none';
+                    targetScreen.classList.add('active');
+                    state.activeScreen = targetScreenId;
+                }
+            });
+
+            // Fade out current screen content
+            tl.to(currentScreen, {
+                opacity: 0,
+                scale: 0.95,
+                y: 10,
+                duration: 0.35,
+                ease: 'power2.in'
+            });
+
+            // Fade in target screen content
+            tl.fromTo(targetScreen, {
+                opacity: 0,
+                scale: 0.95,
+                y: -10
+            }, {
+                opacity: 1,
+                scale: 1,
+                y: 0,
+                duration: 0.45,
+                ease: 'power3.out'
+            });
+        }
+
+        // Drawers (Slide-out panels) toggle
+        function toggleDrawer(drawer, show) {
+            if (show) {
+                ui.drawerOverlay.classList.add('active');
+                drawer.classList.add('active');
+            } else {
+                ui.drawerOverlay.classList.remove('active');
+                ui.historyDrawer.classList.remove('active');
+                ui.guideDrawer.classList.remove('active');
+            }
+        }
+
+        // Floating Error Bubble Alert trigger
+        function showErrorAlert(msg) {
+            ui.errorBubble.textContent = msg;
+            ui.errorBubble.classList.add('show');
+            setTimeout(() => {
+                ui.errorBubble.classList.remove('show');
+            }, 3000);
+        }
+
+        // Confetti burst system
+        function triggerLoveExplosion() {
+            // Heart-shaped confetti burst
+            const duration = 2.5 * 1000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 4,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: [themes[state.currentTheme].primary, themes[state.currentTheme].secondary, '#ffffff']
+                });
+                confetti({
+                    particleCount: 4,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: [themes[state.currentTheme].primary, themes[state.currentTheme].secondary, '#ffffff']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        // Populates LocalStorage calculation records
+        function renderHistory() {
+            ui.historyList.innerHTML = '';
+            if (state.history.length === 0) {
+                ui.historyList.innerHTML = `
+                    <div class="history-empty">
+                        <i class="fa-solid fa-folder-open" style="font-size: 2.2rem; display:block; margin-bottom:10px; opacity:0.3;"></i>
+                        Chronicle database is empty.<br>Match names to record fate links.
+                    </div>`;
+                return;
+            }
+
+            state.history.forEach((item, index) => {
+                const verdict = flamesModel[item.verdict] || flamesModel['F'];
+                const card = document.createElement('div');
+                card.className = 'history-item';
+                card.innerHTML = `
+                    <button class="history-delete-btn" data-index="${index}" title="Remove entry">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                    <div class="history-names">${item.name1} & ${item.name2}</div>
+                    <div class="history-meta">
+                        <span class="history-result-badge" style="background: ${verdict.color}33; color: ${verdict.color}">${verdict.emoji} ${verdict.word}</span>
+                        <span class="history-percent">${item.percent}%</span>
+                        <span class="history-date">${item.date}</span>
+                    </div>
+                `;
+                ui.historyList.appendChild(card);
+            });
+
+            // Set up delete listeners
+            document.querySelectorAll('.history-delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const idx = btn.getAttribute('data-index');
+                    state.history.splice(idx, 1);
+                    localStorage.setItem('flames_cosmic_history', JSON.stringify(state.history));
+                    renderHistory();
+                });
+            });
+        }
+
+        // Save records to LocalStorage database
+        function saveToHistory(n1, n2, letter, percent) {
+            const today = new Date();
+            const dateStr = today.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+            
+            // Prepend new calculation to list
+            state.history.unshift({
+                name1: n1.toUpperCase(),
+                name2: n2.toUpperCase(),
+                verdict: letter,
+                percent: percent,
+                date: dateStr
+            });
+
+            // Cap history list at 30 items
+            if (state.history.length > 30) state.history.pop();
+            localStorage.setItem('flames_cosmic_history', JSON.stringify(state.history));
+            renderHistory();
+        }
+
+        // Circular radial compatibility meter renderer
+        function setGaugeValue(percent) {
+            const circleRadius = 70;
+            const circumference = 2 * Math.PI * circleRadius; // ~439.8
+            const offset = circumference - (percent / 100) * circumference;
+            ui.gaugeFill.style.strokeDashoffset = offset;
+        }
+
+        // 3D Spinning Wheel of FLAMES animation details
+        function startFlamesWheelSuspense(targetLetter, onCompleteCallback) {
+            const wheelLetters = ['F', 'L', 'A', 'M', 'E', 'S'];
+            const targetIdx = wheelLetters.indexOf(targetLetter);
+            const targetAngle = (targetIdx / 6) * Math.PI * 2;
+            const duration = 3.6; // total suspense time
+            
+            // Reset the wheel style
+            gsap.set(ui.wheel, {
+                opacity: 1,
+                scale: 1,
+                transform: 'rotateY(0rad)'
+            });
+
+            // Reset the pop element
+            gsap.set('#winning-letter-pop', {
+                opacity: 0,
+                scale: 0.5,
+                y: 0
+            });
+
+            // Set 3D positions of letters on circular ring coordinates
+            const radius = 95; // Radius of 3D Ring
+            const letterDivs = [];
+
+            wheelLetters.forEach((letChar, idx) => {
+                const el = document.getElementById(`wl-${letChar}`);
+                el.classList.remove('highlight');
+                letterDivs.push(el);
+
+                // Angular coordinates spread evenly in circle
+                const angle = (idx / 6) * Math.PI * 2;
+                const x = Math.sin(angle) * radius;
+                const z = Math.cos(angle) * radius;
+                
+                // Position elements physically in 3D using GSAP to prevent transform overrides
+                gsap.set(el, {
+                    x: x,
+                    y: 0,
+                    z: z,
+                    rotationY: angle * (180 / Math.PI),
+                    scale: 1,
+                    opacity: 1
+                });
+            });
+
+            // Start wheel physical spin via timeline and land the target letter at the front
+            const spinData = { rotationY: 0 };
+            const spinTimeline = gsap.to(spinData, {
+                rotationY: Math.PI * 10 - targetAngle, // spin and land target letter facing camera
+                duration: duration,
+                ease: 'power2.inOut',
+                onUpdate: () => {
+                    ui.wheel.style.transform = `rotateY(${spinData.rotationY}rad)`;
+                }
+            });
+
+            // Cycle progress status text messaging
+            const subTexts = [
+                "Intertwining timelines...",
+                "Calculating letters overlap...",
+                "Querying the celestial registry...",
+                "Mapping orbital affinities...",
+                "Decoding molecular sync frequencies..."
+            ];
+            
+            let textTimer = setInterval(() => {
+                const randomMsg = subTexts[Math.floor(Math.random() * subTexts.length)];
+                ui.loaderText.textContent = randomMsg;
+            }, 800);
+
+            // Pulse heartbeat sound timeline syncing
+            let soundTimer = setInterval(() => {
+                synth.playHeartbeat();
+            }, 750);
+
+            // Progress Bar completion animation
+            ui.progressBar.style.width = '0%';
+            gsap.to(ui.progressBar, {
+                width: '100%',
+                duration: duration,
+                ease: 'power2.inOut'
+            });
+
+            // Wheel landing logic on calculation completion
+            setTimeout(() => {
+                clearInterval(textTimer);
+                clearInterval(soundTimer);
+                
+                // Highlight final selected target letter badge
+                const highlightEl = document.getElementById(`wl-${targetLetter}`);
+                highlightEl.classList.add('highlight');
+                
+                // Set the text and color of the pop element
+                const popEl = document.getElementById('winning-letter-pop');
+                popEl.textContent = targetLetter;
+                popEl.style.color = flamesModel[targetLetter].color;
+                popEl.style.textShadow = `0 0 40px ${flamesModel[targetLetter].color}aa`;
+
+                const transitionTl = gsap.timeline({
+                    onComplete: () => {
+                        setTimeout(onCompleteCallback, 300);
+                    }
+                });
+
+                // Fade out the entire wheel
+                transitionTl.to(ui.wheel, {
+                    opacity: 0,
+                    scale: 0.8,
+                    duration: 0.5,
+                    ease: 'power2.inOut'
+                });
+
+                // Animate loader elements out
+                transitionTl.to(['.loader-pulse-heart', '.loading-bar-outer', '.loading-text'], {
+                    opacity: 0,
+                    y: 20,
+                    duration: 0.4,
+                    ease: 'power2.in'
+                }, 0);
+
+                // Selected letter POP and GO UP animation! (moves straight up in center)
+                transitionTl.fromTo(popEl, {
+                    opacity: 0,
+                    scale: 0.5,
+                    y: 0
+                }, {
+                    opacity: 1,
+                    scale: 1.7,
+                    y: -110, // Fly straight upwards
+                    duration: 1.0,
+                    ease: 'back.out(1.5)',
+                    onStart: () => {
+                        // Play the result MP3 the instant the letter starts popping
+                        playResultSound(targetLetter);
+                    }
+                }, 0.2);
+
+                // Visual card pulse color trigger matching the outcome color
+                transitionTl.to('#main-glass-card', {
+                    boxShadow: `0 0 50px ${flamesModel[targetLetter].color}88`,
+                    duration: 0.6,
+                    yoyo: true,
+                    repeat: 1
+                }, 0.3);
+
+            }, duration * 1000);
+        }
+
+        // --- 6. EVENT LISTENERS AND UX INTERACTIVE ACTIONS ---
+        function setupEventListeners() {
+            
+            // Intro to input panel sequence
+            ui.introStartBtn.addEventListener('click', () => {
+                transitionToScreen('calc-screen');
+            });
+
+            // Sound Effects toggle button
+            ui.sfxToggle.addEventListener('click', () => {
+                state.sfxEnabled = !state.sfxEnabled;
+                if (state.sfxEnabled) {
+                    ui.sfxIcon.className = 'fa-solid fa-bell';
+                } else {
+                    ui.sfxIcon.className = 'fa-solid fa-bell-slash';
+                }
+            });
+
+            // Theme selector interaction
+            ui.themeSelector.addEventListener('change', (e) => {
+                const nextTheme = e.target.value;
+                document.body.className = '';
+                if (nextTheme !== 'default') {
+                    document.body.classList.add(`theme-${nextTheme}`);
+                }
+                state.currentTheme = nextTheme;
+                viz.updateThemeColors(nextTheme);
+            });
+
+            // Drawer triggers
+            ui.historyBtn.addEventListener('click', () => toggleDrawer(ui.historyDrawer, true));
+            ui.guideBtn.addEventListener('click', () => toggleDrawer(ui.guideDrawer, true));
+            ui.historyClose.addEventListener('click', () => toggleDrawer(null, false));
+            ui.guideClose.addEventListener('click', () => toggleDrawer(null, false));
+            ui.drawerOverlay.addEventListener('click', () => toggleDrawer(null, false));
+
+            // Main Calculate Destiny calculation trigger
+            ui.calculateBtn.addEventListener('click', () => {
+                const n1 = ui.name1.value.trim();
+                const n2 = ui.name2.value.trim();
+
+                if (n1 === '' || n2 === '') {
+                    showErrorAlert('⚠️ Cosmic nodes require both names!');
+                    // Shake input container for visual feedback
+                    gsap.fromTo('#main-glass-card', { x: -6 }, { x: 6, duration: 0.08, repeat: 5, yoyo: true, ease: 'linear' });
+                    return;
+                }
+
+                // Show calculation suspense screen
+                transitionToScreen('suspense-screen');
+                gsap.set(['.loader-pulse-heart', '.loading-bar-outer', '.loading-text'], {
+                    opacity: 1,
+                    y: 0
+                });
+
+                // Perform calculations
+                const { count, left1, left2 } = getRemainingLettersCount(n1, n2);
+                const letter = calculateFlamesVerdict(count);
+                const percent = calculateCompatibilityPercent(n1, n2, letter);
+                const model = flamesModel[letter];
+
+                // Setup result screens values
+                ui.resultPercent.textContent = `0%`;
+                ui.resultEmoji.textContent = model.emoji;
+                ui.resultWord.textContent = model.word;
+                ui.resultWord.style.color = model.color;
+                ui.resultWord.style.textShadow = `0 0 20px ${model.color}66`;
+                ui.resultMeaning.textContent = model.quote;
+                ui.calcStats.innerHTML = `
+                    <i class="fa-solid fa-wave-square"></i> Core Count: <strong>${count}</strong><br>
+                    <i class="fa-solid fa-code-branch"></i> Thread cancellation: ${left1.join(',') || 'none'} + ${left2.join(',') || 'none'}
+                `;
+
+                // Set up downloadable hidden certificate values
+                ui.certNames.textContent = `${n1.toUpperCase()} & ${n2.toUpperCase()}`;
+                ui.certPercent.textContent = `${percent}%`;
+                ui.certPercent.style.color = model.color;
+                ui.certBadge.textContent = `${model.emoji} ${model.word}`;
+                ui.certBadge.style.color = model.color;
+                ui.certQuote.textContent = `"${model.quote}"`;
+                ui.certNode.style.borderColor = model.color;
+                ui.certNode.style.boxShadow = `0 0 100px ${model.color}33`;
+
+                // Run 3D spinning wheel timelines
+                startFlamesWheelSuspense(letter, () => {
+                    transitionToScreen('result-screen');
+
+                    // Animate circular gauge fill percentage meter
+                    setTimeout(() => {
+                        setGaugeValue(percent);
+                        // Count up numbers animation on result card
+                        const countValObj = { val: 0 };
+                        gsap.to(countValObj, {
+                            val: percent,
+                            duration: 1.8,
+                            ease: 'power3.out',
+                            onUpdate: () => {
+                                ui.resultPercent.textContent = `${Math.floor(countValObj.val)}%`;
+                            }
+                        });
+
+                        // Trigger fireworks / confetti if result matches Love or Marriage
+                        if (letter === 'L' || letter === 'M') {
+                            triggerLoveExplosion();
+                        }
+                    }, 200);
+
+                    // Add record to history list
+                    saveToHistory(n1, n2, letter, percent);
+                });
+            });
+
+            // Retry recalculate button
+            ui.recalculateBtn.addEventListener('click', () => {
+                setGaugeValue(0);
+                ui.name1.value = '';
+                ui.name2.value = '';
+                transitionToScreen('calc-screen');
+            });
+
+            // Premium PDF/Image Certificate rendering engine & download trigger
+            ui.downloadCertBtn.addEventListener('click', () => {
+                // Show floating notification loader
+                const notify = document.createElement('div');
+                notify.style.cssText = `
+                    position: fixed; top: 25px; left: 50%; transform: translateX(-50%);
+                    background: var(--glass-bg); border: 1px solid var(--primary);
+                    padding: 10px 20px; border-radius: 20px; z-index: 1000;
+                    backdrop-filter: blur(10px); font-size: 0.85rem; font-family: var(--font-sans);
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: flex; align-items: center; gap: 8px;
+                `;
+                notify.innerHTML = `<i class="fa-solid fa-spinner fa-spin" style="color:var(--primary);"></i> Minting Destiny Certificate...`;
+                document.body.appendChild(notify);
+
+                // Use html2canvas to capture the certificate node styled card
+                html2canvas(ui.certNode, {
+                    scale: 2, // render at high resolution
+                    backgroundColor: null,
+                    useCORS: true
+                }).then(canvas => {
+                    const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                    const link = document.createElement('a');
+                    
+                    const cleanName1 = ui.name1.value.replace(/[^a-zA-Z]/g, '').slice(0,8);
+                    const cleanName2 = ui.name2.value.replace(/[^a-zA-Z]/g, '').slice(0,8);
+                    
+                    link.download = `FLAMES_${cleanName1}_${cleanName2}_destiny.jpg`;
+                    link.href = imgData;
+                    link.click();
+                    
+                    notify.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#2ecc71;"></i> Certificate Downloaded!`;
+                    setTimeout(() => notify.remove(), 2500);
+                }).catch(err => {
+                    console.error("Certificate generation error", err);
+                    notify.innerHTML = `<i class="fa-solid fa-circle-xmark" style="color:#e74c3c;"></i> Failed to generate certificate.`;
+                    setTimeout(() => notify.remove(), 2500);
+                });
+            });
+
+            // Mouse Custom Cursor follow mechanism
+            document.addEventListener('mousemove', (e) => {
+                gsap.to(ui.cursor, {
+                    x: e.clientX,
+                    y: e.clientY,
+                    duration: 0.1,
+                    ease: 'power2.out'
+                });
+            });
+
+            // Enter key support for quick inputs submissions
+            const inputElements = [ui.name1, ui.name2];
+            inputElements.forEach(inp => {
+                inp.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        ui.calculateBtn.click();
+                    }
+                });
+            });
+        }
+
+        // Initialize UI view elements coordinates animations on window loading
+        window.addEventListener('load', () => {
+            // Initializing three.js WebGL scenes components
+            try {
+                viz.init();
+            } catch (err) {
+                console.warn("WebGL/Three.js failed to initialize:", err);
+            }
+            
+            // Setup listener bindings
+            try {
+                setupEventListeners();
+            } catch (err) {
+                console.error("Event listeners setup failed:", err);
+            }
+            
+            // Populate database histories drawer
+            try {
+                renderHistory();
+            } catch (err) {
+                console.error("History rendering failed:", err);
+            }
+
+            // Run opening introduction animation sequence via GSAP
+            try {
+                const tl = gsap.timeline();
+                tl.fromTo('.portal-circle', {
+                    scale: 0.5,
+                    opacity: 0
+                }, {
+                    scale: 1,
+                    opacity: 1,
+                    duration: 0.8,
+                    ease: 'back.out(1.7)'
+                });
+
+                tl.fromTo('.glow-title', {
+                    opacity: 0,
+                    y: 15
+                }, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.4,
+                    ease: 'power2.out'
+                }, "-=0.5");
+
+                tl.fromTo('.subtitle', {
+                    opacity: 0,
+                    y: 10
+                }, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.4,
+                    ease: 'power2.out'
+                }, "-=0.3");
+
+                tl.fromTo('#intro-start-btn', {
+                    opacity: 0,
+                    scale: 0.9,
+                    y: 10
+                }, {
+                    opacity: 1,
+                    scale: 1,
+                    y: 0,
+                    duration: 0.4,
+                    ease: 'back.out(1.7)'
+                }, "-=0.2");
+            } catch (err) {
+                console.error("GSAP entry timeline failed:", err);
+            }
+        });
+    </script>
+</body>
+</html>
